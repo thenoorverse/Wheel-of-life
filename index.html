@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>عجلة حياتي — مخططي الشخصي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFF9F0;
+    --bg-soft:#FFF3E2;
+    --surface:#FFFFFF;
+    --ink:#2E2135;
+    --ink-soft:#7A6C82;
+    --line:#F0E4D8;
+    --teal:#12897B;
+    --teal-dark:#0C6459;
+    --ring:#EFE6FF;
+    --shadow: 0 10px 30px -12px rgba(46,33,53,0.18);
+    --shadow-sm: 0 4px 14px -6px rgba(46,33,53,0.15);
+    --r-lg: 26px;
+    --r-md: 18px;
+    --r-sm: 12px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1100px 500px at 85% -10%, #FFE9C7 0%, transparent 60%),
+      radial-gradient(900px 500px at -10% 10%, #E3F3EF 0%, transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Tajawal', sans-serif;
+    min-height:100vh;
+    padding: 22px 14px 70px;
+  }
+  .wrap{max-width:920px; margin:0 auto;}
+
+  /* ---------- Header ---------- */
+  header{text-align:center; margin-bottom:22px;}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--surface); border:1px solid var(--line);
+    padding:6px 16px; border-radius:100px; font-size:13px; color:var(--teal-dark);
+    font-weight:700; box-shadow:var(--shadow-sm); margin-bottom:14px;
+  }
+  h1{
+    font-family:'Lalezar', sans-serif; font-weight:400;
+    font-size:clamp(34px,7vw,54px); margin:0 0 6px; letter-spacing:.5px;
+    color:var(--ink);
+  }
+  h1 span{color:var(--teal);}
+  header p{color:var(--ink-soft); font-size:15px; margin:0; max-width:480px; margin-inline:auto;}
+
+  /* ---------- Score strip ---------- */
+  .score-strip{
+    display:flex; align-items:center; justify-content:center; gap:22px;
+    flex-wrap:wrap; margin-top:18px;
+  }
+  .score-pill{
+    background:var(--surface); border:1px solid var(--line); border-radius:100px;
+    padding:10px 22px; display:flex; align-items:center; gap:10px; box-shadow:var(--shadow-sm);
+    font-weight:700; font-size:15px;
+  }
+  .score-pill b{font-family:'Lalezar'; font-weight:400; font-size:20px; color:var(--teal-dark);}
+
+  /* ---------- Wheel card ---------- */
+  .wheel-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg);
+    box-shadow:var(--shadow); padding:26px 18px 18px; margin:26px 0; position:relative; overflow:hidden;
+  }
+  .wheel-card::before{
+    content:''; position:absolute; inset:0; pointer-events:none;
+    background: radial-gradient(600px 300px at 50% 0%, var(--ring), transparent 70%);
+    opacity:.5;
+  }
+  .wheel-hint{
+    text-align:center; font-size:13px; color:var(--ink-soft); margin:2px 0 8px; position:relative;
+  }
+  .wheel-hint b{color:var(--teal-dark);}
+  #wheelSvg{display:block; margin:0 auto; touch-action:none; cursor:pointer; max-width:100%; height:auto; position:relative;}
+  .insight{
+    text-align:center; font-size:14.5px; color:var(--ink); background:var(--bg-soft);
+    border-radius:var(--r-sm); padding:12px 16px; margin-top:6px; line-height:1.7; position:relative;
+  }
+  .insight b{color:var(--teal-dark);}
+
+  /* ---------- Areas grid ---------- */
+  .grid-title{
+    display:flex; align-items:center; justify-content:space-between; margin:30px 2px 14px;
+  }
+  .grid-title h2{font-size:19px; margin:0; font-weight:800;}
+  .grid-title span{font-size:13px; color:var(--ink-soft);}
+
+  .areas-grid{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(210px,1fr)); gap:14px;
+  }
+  .area-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--r-md);
+    padding:16px; cursor:pointer; box-shadow:var(--shadow-sm); position:relative;
+    transition:transform .15s ease, box-shadow .15s ease; border-inline-start:6px solid var(--c);
+  }
+  .area-card:hover{transform:translateY(-3px); box-shadow:var(--shadow);}
+  .area-card .top{display:flex; align-items:center; justify-content:space-between;}
+  .area-card .icon{font-size:26px;}
+  .area-card .rate{
+    font-family:'Lalezar'; font-weight:400; font-size:20px; color:var(--c-dark,var(--c));
+    background:color-mix(in srgb, var(--c) 16%, white); padding:2px 12px; border-radius:100px;
+  }
+  .area-card h3{font-size:15.5px; margin:12px 0 4px; font-weight:800;}
+  .area-card .meta{font-size:12.5px; color:var(--ink-soft); display:flex; gap:10px;}
+  .area-card .bar{height:6px; border-radius:100px; background:var(--line); margin-top:10px; overflow:hidden;}
+  .area-card .bar i{display:block; height:100%; background:var(--c); border-radius:100px; transition:width .4s ease;}
+  .area-card .del{
+    position:absolute; top:10px; left:10px; width:22px; height:22px; border-radius:50%;
+    border:none; background:#fff; color:#C94F4F; font-size:13px; line-height:1; cursor:pointer;
+    box-shadow:var(--shadow-sm); opacity:0; transition:opacity .15s ease;
+  }
+  .area-card:hover .del{opacity:1;}
+
+  .add-area-card{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+    border:2px dashed #D9CBEA; border-radius:var(--r-md); color:var(--ink-soft);
+    font-weight:700; font-size:14px; cursor:pointer; min-height:118px; background:transparent;
+    transition:background .15s ease, color .15s ease;
+  }
+  .add-area-card:hover{background:var(--ring); color:var(--teal-dark);}
+  .add-area-card span{font-size:26px;}
+
+  /* ---------- Modal ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(46,33,53,.45); backdrop-filter:blur(2px);
+    display:none; align-items:flex-end; justify-content:center; z-index:50; padding:0;
+  }
+  .overlay.open{display:flex;}
+  .modal{
+    background:var(--surface); width:100%; max-width:560px; border-radius:24px 24px 0 0;
+    max-height:88vh; overflow-y:auto; padding:20px 18px 26px; box-shadow:0 -10px 40px rgba(0,0,0,.25);
+    animation:slideUp .25s ease;
+  }
+  @media(min-width:640px){
+    .overlay{align-items:center;}
+    .modal{border-radius:24px; max-height:82vh;}
+  }
+  @keyframes slideUp{from{transform:translateY(30px); opacity:0;} to{transform:translateY(0); opacity:1;}}
+  .modal-head{display:flex; align-items:center; gap:12px; margin-bottom:6px;}
+  .modal-head .icon{
+    width:46px; height:46px; border-radius:14px; display:flex; align-items:center; justify-content:center;
+    font-size:24px; background:color-mix(in srgb, var(--c) 18%, white); flex-shrink:0;
+  }
+  .modal-head h2{
+    font-size:19px; margin:0; font-weight:800; flex:1;
+    border:none; background:transparent; font-family:'Tajawal'; color:var(--ink); padding:4px 2px;
+    border-radius:8px;
+  }
+  .modal-head h2:focus{outline:2px solid var(--ring); background:var(--bg-soft);}
+  .close-btn{
+    border:none; background:var(--bg-soft); width:32px; height:32px; border-radius:50%;
+    font-size:16px; cursor:pointer; color:var(--ink-soft); flex-shrink:0;
+  }
+  .rate-row{display:flex; align-items:center; gap:10px; margin:14px 0 18px;}
+  .rate-row input[type=range]{flex:1; accent-color:var(--c);}
+  .rate-row .val{font-family:'Lalezar'; font-size:18px; color:var(--c-dark,var(--c)); min-width:34px; text-align:center;}
+
+  .tabs{display:flex; gap:8px; background:var(--bg-soft); padding:5px; border-radius:100px; margin-bottom:16px;}
+  .tab{
+    flex:1; border:none; background:transparent; padding:9px 6px; border-radius:100px; font-weight:700;
+    font-size:13.5px; color:var(--ink-soft); cursor:pointer; font-family:'Tajawal';
+  }
+  .tab.active{background:var(--surface); color:var(--ink); box-shadow:var(--shadow-sm);}
+
+  .add-goal{display:flex; gap:8px; margin-bottom:14px;}
+  .add-goal input{
+    flex:1; border:1.5px solid var(--line); border-radius:12px; padding:11px 14px; font-size:14px;
+    font-family:'Tajawal'; background:var(--bg); color:var(--ink);
+  }
+  .add-goal input:focus{outline:none; border-color:var(--c);}
+  .add-goal button{
+    border:none; background:var(--c); color:#fff; border-radius:12px; padding:0 18px; font-weight:800;
+    cursor:pointer; font-size:14px;
+  }
+  .goal-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px;}
+  .goal-item{
+    display:flex; align-items:center; gap:10px; background:var(--bg); border:1px solid var(--line);
+    border-radius:13px; padding:10px 12px;
+  }
+  .goal-item .chk{
+    width:22px; height:22px; border-radius:7px; border:2px solid var(--c); flex-shrink:0; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; background:#fff; font-size:13px; color:#fff;
+  }
+  .goal-item .chk.done{background:var(--c);}
+  .goal-item .txt{
+    flex:1; font-size:14px; border:none; background:transparent; font-family:'Tajawal'; color:var(--ink);
+    padding:2px 0;
+  }
+  .goal-item .txt:focus{outline:none;}
+  .goal-item.done .txt{color:var(--ink-soft); text-decoration:line-through;}
+  .goal-item .rm{
+    border:none; background:transparent; color:#C4A5B5; font-size:15px; cursor:pointer; flex-shrink:0; padding:2px 4px;
+  }
+  .goal-item .rm:hover{color:#C94F4F;}
+  .empty-goals{text-align:center; color:var(--ink-soft); font-size:13.5px; padding:24px 10px;}
+
+  .del-area-btn{
+    margin-top:18px; width:100%; background:transparent; border:1.5px dashed #E7B9C4; color:#C4526A;
+    padding:11px; border-radius:12px; font-weight:700; font-size:13.5px; cursor:pointer; font-family:'Tajawal';
+  }
+
+  /* ---------- Color picker for new area ---------- */
+  .swatches{display:flex; gap:8px; flex-wrap:wrap; margin:12px 0;}
+  .swatch{width:30px; height:30px; border-radius:50%; cursor:pointer; border:3px solid transparent;}
+  .swatch.sel{border-color:var(--ink);}
+  .emoji-pick{display:flex; gap:8px; flex-wrap:wrap; margin:12px 0;}
+  .emoji-pick button{
+    width:38px; height:38px; border-radius:10px; border:1.5px solid var(--line); background:var(--bg);
+    font-size:18px; cursor:pointer;
+  }
+  .emoji-pick button.sel{border-color:var(--ink); background:var(--ring);}
+
+  footer{text-align:center; color:var(--ink-soft); font-size:12.5px; margin-top:34px;}
+
+  #confettiLayer{position:fixed; inset:0; pointer-events:none; z-index:80; overflow:hidden;}
+</style>
+</head>
+<body>
+
+<div id="confettiLayer"></div>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">🧭 مخطط شخصي شامل</div>
+    <h1>عجلة <span>حياتي</span></h1>
+    <p>نظرة شاملة على حياتك من الأعلى، لتقييم كل مجال وبناء أهدافك اليومية والشهرية والسنوية في مكان واحد</p>
+    <div class="score-strip">
+      <div class="score-pill">⚖️ التوازن العام <b id="balanceScore">0%</b></div>
+      <div class="score-pill">✅ أهداف منجزة <b id="doneCount">0</b></div>
+      <div class="score-pill">🎯 أهداف نشطة <b id="activeCount">0</b></div>
+    </div>
+  </header>
+
+  <div class="wheel-card">
+    <div class="wheel-hint">بالسحب داخل العجلة أو الضغط على أي محور يتحدد <b>تقييمك من 10</b> لكل مجال</div>
+    <svg id="wheelSvg" width="420" height="420" viewBox="0 0 420 420"></svg>
+    <div class="insight" id="insightBox"></div>
+  </div>
+
+  <div class="grid-title">
+    <h2>مجالات حياتي</h2>
+    <span>الضغط على أي بطاقة يفتح إدارة أهدافها</span>
+  </div>
+  <div class="areas-grid" id="areasGrid"></div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal"></div>
+</div>
+
+<footer>
+  يُحفظ كل شيء تلقائيًا على جهازك 💾<br>
+  من تصميم <span dir="ltr" style="unicode-bidi:isolate;">@AishahAlbeheri</span><br>
+  مجاناً ولا يُسمح ببيعه
+</footer>
+
+<script>
+/* ---------------- State ---------------- */
+const STORAGE_KEY = 'wheelOfLife_v1';
+const PALETTE = ['#FF6B6B','#FF9F5B','#FFC93C','#8AC926','#12897B','#5B8DEF','#9B5DE5','#F15BB5','#2EC4B6','#E07A5F'];
+const EMOJIS = ['⭐','💪','👨‍👩‍👧','💼','💰','🕌','🌱','🤝','🎉','📚','🏡','🎨','🧘','🚀','❤️','🌙'];
+
+function defaultState(){
+  return {
+    areas:[
+      {id:'health',   name:'الصحة',            icon:'💪', color:'#FF6B6B', rating:5, goals:{daily:[],monthly:[],yearly:[]}},
+      {id:'family',   name:'الأسرة',           icon:'👨‍👩‍👧', color:'#FF9F5B', rating:5, goals:{daily:[],monthly:[],yearly:[]}},
+      {id:'career',   name:'العمل والمهنة',     icon:'💼', color:'#FFC93C', rating:5, goals:{daily:[],monthly:[],yearly:[]}},
+      {id:'finance',  name:'المال',            icon:'💰', color:'#8AC926', rating:5, goals:{daily:[],monthly:[],yearly:[]}},
+      {id:'spirit',   name:'الروحانيات',        icon:'🕌', color:'#12897B', rating:5, goals:{daily:[],monthly:[],yearly:[]}},
+      {id:'growth',   name:'النمو الشخصي',      icon:'🌱', color:'#5B8DEF', rating:5, goals:{daily:[],monthly:[],yearly:[]}},
+      {id:'social',   name:'العلاقات الاجتماعية', icon:'🤝', color:'#9B5DE5', rating:5, goals:{daily:[],monthly:[],yearly:[]}},
+      {id:'fun',      name:'الترفيه والمتعة',    icon:'🎉', color:'#F15BB5', rating:5, goals:{daily:[],monthly:[],yearly:[]}},
+    ]
+  };
+}
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    if(!parsed.areas || !parsed.areas.length) return defaultState();
+    return parsed;
+  }catch(e){ return defaultState(); }
+}
+function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+let state = loadState();
+let activeAreaId = null;
+let activeTab = 'daily';
+
+const uid = () => Math.random().toString(36).slice(2,9);
+
+/* ---------------- Wheel rendering ---------------- */
+const svg = document.getElementById('wheelSvg');
+const CX=210, CY=210, R_MAX=150, R_MIN=14;
+let dragging=false;
+
+function ratingToRadius(r){ return R_MIN + (r/10)*(R_MAX-R_MIN); }
+function axisAngle(i,n){ return -90 + i*(360/n); }
+function pointFor(angleDeg, radius){
+  const a = angleDeg*Math.PI/180;
+  return { x: CX + radius*Math.cos(a), y: CY + radius*Math.sin(a) };
+}
+
+function renderWheel(){
+  const n = state.areas.length;
+  let svgHtml = '';
+
+  // grid rings
+  for(let lvl=2; lvl<=10; lvl+=2){
+    let pts=[];
+    for(let i=0;i<n;i++){
+      const p = pointFor(axisAngle(i,n), ratingToRadius(lvl));
+      pts.push(`${p.x},${p.y}`);
+    }
+    svgHtml += `<polygon points="${pts.join(' ')}" fill="none" stroke="#EFE6D8" stroke-width="1"/>`;
+  }
+  // axis lines
+  for(let i=0;i<n;i++){
+    const p = pointFor(axisAngle(i,n), R_MAX);
+    svgHtml += `<line x1="${CX}" y1="${CY}" x2="${p.x}" y2="${p.y}" stroke="#EFE6D8" stroke-width="1"/>`;
+  }
+
+  // data polygon
+  let dataPts = [];
+  state.areas.forEach((a,i)=>{
+    const p = pointFor(axisAngle(i,n), ratingToRadius(a.rating));
+    dataPts.push(p);
+  });
+  svgHtml += `<polygon points="${dataPts.map(p=>`${p.x},${p.y}`).join(' ')}" fill="#12897B" fill-opacity="0.16" stroke="#12897B" stroke-width="2.5" stroke-linejoin="round" style="transition:all .25s ease"/>`;
+
+  // vertex handles + labels
+  state.areas.forEach((a,i)=>{
+    const ang = axisAngle(i,n);
+    const p = pointFor(ang, ratingToRadius(a.rating));
+    svgHtml += `<circle cx="${p.x}" cy="${p.y}" r="7" fill="${a.color}" stroke="#fff" stroke-width="2.5" style="cursor:grab"/>`;
+
+    const lp = pointFor(ang, R_MAX+38);
+    let anchor='middle';
+    if(lp.x > CX+40) anchor='start';
+    else if(lp.x < CX-40) anchor='end';
+    svgHtml += `<text x="${lp.x}" y="${lp.y-4}" text-anchor="${anchor}" font-size="18" font-family="Tajawal">${a.icon}</text>`;
+    svgHtml += `<text x="${lp.x}" y="${lp.y+13}" text-anchor="${anchor}" font-size="11.5" font-weight="700" font-family="Tajawal" fill="#7A6C82">${a.name}</text>`;
+  });
+
+  svg.innerHTML = svgHtml;
+}
+
+function nearestAxisFromPoint(x,y){
+  const n = state.areas.length;
+  let dx = x-CX, dy = y-CY;
+  let angle = Math.atan2(dy,dx)*180/Math.PI; // -180..180, 0=right
+  let best=0, bestDiff=Infinity;
+  for(let i=0;i<n;i++){
+    let a = axisAngle(i,n);
+    let diff = Math.abs(((angle-a+540)%360)-180);
+    if(diff<bestDiff){bestDiff=diff; best=i;}
+  }
+  const dist = Math.sqrt(dx*dx+dy*dy);
+  let rating = ((dist-R_MIN)/(R_MAX-R_MIN))*10;
+  rating = Math.max(0, Math.min(10, Math.round(rating)));
+  return {index:best, rating};
+}
+
+function svgPointFromEvent(evt){
+  const rect = svg.getBoundingClientRect();
+  const scaleX = 420/rect.width, scaleY = 420/rect.height;
+  const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+  const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+  return { x:(clientX-rect.left)*scaleX, y:(clientY-rect.top)*scaleY };
+}
+
+function handleWheelInteract(evt){
+  const {x,y} = svgPointFromEvent(evt);
+  const {index, rating} = nearestAxisFromPoint(x,y);
+  if(state.areas[index].rating !== rating){
+    state.areas[index].rating = rating;
+    saveState();
+    renderWheel();
+    renderAreas();
+    renderStats();
+  }
+}
+svg.addEventListener('pointerdown', e=>{ dragging=true; handleWheelInteract(e); });
+window.addEventListener('pointermove', e=>{ if(dragging) handleWheelInteract(e); });
+window.addEventListener('pointerup', ()=> dragging=false);
+
+/* ---------------- Stats & insight ---------------- */
+function renderStats(){
+  const ratings = state.areas.map(a=>a.rating);
+  const avg = ratings.reduce((s,v)=>s+v,0)/ratings.length;
+  document.getElementById('balanceScore').textContent = Math.round(avg*10)+'%';
+
+  let done=0, active=0;
+  state.areas.forEach(a=>{
+    ['daily','monthly','yearly'].forEach(t=>{
+      a.goals[t].forEach(g=> g.done ? done++ : active++);
+    });
+  });
+  document.getElementById('doneCount').textContent = done;
+  document.getElementById('activeCount').textContent = active;
+
+  const min = Math.min(...ratings);
+  const max = Math.max(...ratings);
+  const weakest = state.areas.find(a=>a.rating===min);
+  const strongest = state.areas.find(a=>a.rating===max);
+  const spread = max-min;
+
+  let msg;
+  if(spread<=2){
+    msg = `عجلتك متوازنة بشكل جميل ✨ المحافظة على هذا الانسجام بين مجالات حياتك أمر يستحق الاستمرار عليه.`;
+  }else{
+    msg = `مجال <b>${strongest.icon} ${strongest.name}</b> هو الأقوى حاليًا، بينما يحتاج <b>${weakest.icon} ${weakest.name}</b> إلى بعض الاهتمام. إضافة هدف بسيط له اليوم قد تكون بداية جيدة.`;
+  }
+  document.getElementById('insightBox').innerHTML = msg;
+}
+
+/* ---------------- Areas grid ---------------- */
+function goalCounts(area){
+  let total=0, done=0;
+  ['daily','monthly','yearly'].forEach(t=>{
+    area.goals[t].forEach(g=>{ total++; if(g.done) done++; });
+  });
+  return {total,done};
+}
+
+function renderAreas(){
+  const grid = document.getElementById('areasGrid');
+  let html = '';
+  state.areas.forEach(a=>{
+    const {total,done} = goalCounts(a);
+    const pct = total? Math.round(done/total*100):0;
+    html += `
+    <div class="area-card" style="--c:${a.color}" data-id="${a.id}">
+      ${state.areas.length>3 ? `<button class="del" data-del="${a.id}" title="حذف المجال">✕</button>`:''}
+      <div class="top">
+        <div class="icon">${a.icon}</div>
+        <div class="rate">${a.rating}/10</div>
+      </div>
+      <h3>${a.name}</h3>
+      <div class="meta"><span>🎯 ${total} هدف</span><span>✅ ${done} منجز</span></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+    </div>`;
+  });
+  html += `<div class="add-area-card" id="addAreaBtn"><span>＋</span> إضافة مجال جديد</div>`;
+  grid.innerHTML = html;
+
+  grid.querySelectorAll('.area-card').forEach(card=>{
+    card.addEventListener('click', e=>{
+      if(e.target.closest('.del')) return;
+      openArea(card.dataset.id);
+    });
+  });
+  grid.querySelectorAll('[data-del]').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      e.stopPropagation();
+      const id = btn.dataset.del;
+      const area = state.areas.find(a=>a.id===id);
+      if(confirm(`تأكيد حذف مجال "${area.name}" وكل أهدافه؟`)){
+        state.areas = state.areas.filter(a=>a.id!==id);
+        saveState(); renderWheel(); renderAreas(); renderStats();
+      }
+    });
+  });
+  document.getElementById('addAreaBtn').addEventListener('click', openAddArea);
+}
+
+/* ---------------- Modal: area detail ---------------- */
+const overlay = document.getElementById('overlay');
+const modal = document.getElementById('modal');
+
+function closeModal(){ overlay.classList.remove('open'); modal.innerHTML=''; activeAreaId=null; }
+overlay.addEventListener('click', e=>{ if(e.target===overlay) closeModal(); });
+
+function openArea(id){
+  activeAreaId = id;
+  activeTab = 'daily';
+  renderModal();
+  overlay.classList.add('open');
+}
+
+const TAB_LABELS = {daily:'يومي', monthly:'شهري', yearly:'سنوي'};
+
+function renderModal(){
+  const a = state.areas.find(x=>x.id===activeAreaId);
+  if(!a) return;
+  modal.style.setProperty('--c', a.color);
+  const goals = a.goals[activeTab];
+
+  modal.innerHTML = `
+    <div class="modal-head">
+      <div class="icon">${a.icon}</div>
+      <h2 contenteditable="true" id="areaNameEdit">${a.name}</h2>
+      <button class="close-btn" id="closeModalBtn">✕</button>
+    </div>
+    <div class="rate-row">
+      <span style="font-size:13px;color:var(--ink-soft)">تقييمي لهذا المجال</span>
+      <input type="range" min="0" max="10" value="${a.rating}" id="rateSlider">
+      <span class="val" id="rateVal">${a.rating}</span>
+    </div>
+    <div class="tabs">
+      ${Object.keys(TAB_LABELS).map(t=>`<button class="tab ${t===activeTab?'active':''}" data-tab="${t}">${TAB_LABELS[t]}</button>`).join('')}
+    </div>
+    <div class="add-goal">
+      <input type="text" id="newGoalInput" placeholder="هدف ${TAB_LABELS[activeTab]} جديد...">
+      <button id="addGoalBtn">إضافة</button>
+    </div>
+    <ul class="goal-list" id="goalList">
+      ${goals.length ? goals.map(g=>`
+        <li class="goal-item ${g.done?'done':''}" data-gid="${g.id}">
+          <button class="chk ${g.done?'done':''}" data-chk="${g.id}">${g.done?'✓':''}</button>
+          <input class="txt" value="${g.text.replace(/"/g,'&quot;')}" data-txt="${g.id}">
+          <button class="rm" data-rm="${g.id}">✕</button>
+        </li>`).join('') : `<div class="empty-goals">لا توجد أهداف ${TAB_LABELS[activeTab]}ة بعد — يمكن إضافة أول هدف الآن 🌱</div>`}
+    </ul>
+    <button class="del-area-btn" id="deleteAreaBtn">حذف هذا المجال نهائيًا</button>
+  `;
+
+  document.getElementById('closeModalBtn').onclick = closeModal;
+
+  document.getElementById('areaNameEdit').addEventListener('blur', e=>{
+    const val = e.target.textContent.trim();
+    if(val){ a.name = val; saveState(); renderAreas(); renderWheel(); }
+  });
+  document.getElementById('areaNameEdit').addEventListener('keydown', e=>{
+    if(e.key==='Enter'){ e.preventDefault(); e.target.blur(); }
+  });
+
+  const slider = document.getElementById('rateSlider');
+  slider.addEventListener('input', ()=>{
+    a.rating = parseInt(slider.value);
+    document.getElementById('rateVal').textContent = a.rating;
+    saveState(); renderWheel(); renderAreas(); renderStats();
+  });
+
+  modal.querySelectorAll('.tab').forEach(t=>{
+    t.addEventListener('click', ()=>{ activeTab = t.dataset.tab; renderModal(); });
+  });
+
+  const addGoal = ()=>{
+    const input = document.getElementById('newGoalInput');
+    const text = input.value.trim();
+    if(!text) return;
+    a.goals[activeTab].push({id:uid(), text, done:false});
+    saveState(); renderModal(); renderAreas(); renderStats();
+  };
+  document.getElementById('addGoalBtn').addEventListener('click', addGoal);
+  document.getElementById('newGoalInput').addEventListener('keydown', e=>{
+    if(e.key==='Enter') addGoal();
+  });
+
+  modal.querySelectorAll('[data-chk]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const g = a.goals[activeTab].find(x=>x.id===btn.dataset.chk);
+      g.done = !g.done;
+      if(g.done) burstConfetti(a.color);
+      saveState(); renderModal(); renderAreas(); renderStats();
+    });
+  });
+  modal.querySelectorAll('[data-txt]').forEach(inp=>{
+    inp.addEventListener('change', ()=>{
+      const g = a.goals[activeTab].find(x=>x.id===inp.dataset.txt);
+      g.text = inp.value.trim() || g.text;
+      saveState(); renderAreas();
+    });
+  });
+  modal.querySelectorAll('[data-rm]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      a.goals[activeTab] = a.goals[activeTab].filter(x=>x.id!==btn.dataset.rm);
+      saveState(); renderModal(); renderAreas(); renderStats();
+    });
+  });
+
+  document.getElementById('deleteAreaBtn').addEventListener('click', ()=>{
+    if(state.areas.length<=3){ alert('لا يمكن حذف المزيد — يجب أن تبقى ٣ مجالات على الأقل.'); return; }
+    if(confirm(`تأكيد حذف مجال "${a.name}" وكل أهدافه نهائيًا؟`)){
+      state.areas = state.areas.filter(x=>x.id!==a.id);
+      saveState(); closeModal(); renderWheel(); renderAreas(); renderStats();
+    }
+  });
+}
+
+/* ---------------- Add new area ---------------- */
+function openAddArea(){
+  const usedColors = state.areas.map(a=>a.color);
+  const freeColor = PALETTE.find(c=>!usedColors.includes(c)) || PALETTE[state.areas.length % PALETTE.length];
+  let chosenColor = freeColor, chosenEmoji = EMOJIS[0];
+
+  modal.style.setProperty('--c', chosenColor);
+  modal.innerHTML = `
+    <div class="modal-head">
+      <div class="icon" id="previewIcon">${chosenEmoji}</div>
+      <h2 style="border:none">مجال جديد</h2>
+      <button class="close-btn" id="closeModalBtn">✕</button>
+    </div>
+    <div class="add-goal">
+      <input type="text" id="newAreaName" placeholder="اسم المجال، مثل: القراءة">
+    </div>
+    <div style="font-size:13px;color:var(--ink-soft);margin-bottom:4px;">اختيار الرمز</div>
+    <div class="emoji-pick" id="emojiPick">
+      ${EMOJIS.map((e,i)=>`<button data-e="${e}" class="${i===0?'sel':''}">${e}</button>`).join('')}
+    </div>
+    <div style="font-size:13px;color:var(--ink-soft);margin-bottom:4px;">اختيار اللون</div>
+    <div class="swatches" id="colorPick">
+      ${PALETTE.map(c=>`<div class="swatch ${c===chosenColor?'sel':''}" data-c="${c}" style="background:${c}"></div>`).join('')}
+    </div>
+    <div class="add-goal" style="margin-top:16px;">
+      <button id="createAreaBtn" style="width:100%;">إضافة المجال إلى عجلتي</button>
+    </div>
+  `;
+  document.getElementById('closeModalBtn').onclick = closeModal;
+
+  modal.querySelectorAll('#emojiPick button').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      chosenEmoji = b.dataset.e;
+      modal.querySelectorAll('#emojiPick button').forEach(x=>x.classList.remove('sel'));
+      b.classList.add('sel');
+      document.getElementById('previewIcon').textContent = chosenEmoji;
+    });
+  });
+  modal.querySelectorAll('#colorPick .swatch').forEach(s=>{
+    s.addEventListener('click', ()=>{
+      chosenColor = s.dataset.c;
+      modal.querySelectorAll('#colorPick .swatch').forEach(x=>x.classList.remove('sel'));
+      s.classList.add('sel');
+      modal.style.setProperty('--c', chosenColor);
+    });
+  });
+
+  document.getElementById('createAreaBtn').addEventListener('click', ()=>{
+    const name = document.getElementById('newAreaName').value.trim();
+    if(!name){ alert('يرجى إدخال اسم المجال'); return; }
+    state.areas.push({
+      id: uid(), name, icon: chosenEmoji, color: chosenColor, rating:5,
+      goals:{daily:[],monthly:[],yearly:[]}
+    });
+    saveState();
+    closeModal();
+    renderWheel(); renderAreas(); renderStats();
+  });
+
+  overlay.classList.add('open');
+}
+
+/* ---------------- Confetti ---------------- */
+function burstConfetti(color){
+  const layer = document.getElementById('confettiLayer');
+  const colors = [color, '#FFC93C', '#12897B', '#F15BB5'];
+  for(let i=0;i<26;i++){
+    const el = document.createElement('div');
+    const c = colors[Math.floor(Math.random()*colors.length)];
+    const size = 6+Math.random()*6;
+    const startX = 50 + (Math.random()*40-20);
+    el.style.cssText = `
+      position:absolute; left:${startX}%; top:40%; width:${size}px; height:${size*0.6}px;
+      background:${c}; border-radius:2px; opacity:1;
+      transform:rotate(${Math.random()*360}deg);
+      transition:transform 1s cubic-bezier(.2,.6,.3,1), top 1s cubic-bezier(.2,.6,.3,1), opacity 1s ease;
+    `;
+    layer.appendChild(el);
+    requestAnimationFrame(()=>{
+      el.style.top = (70+Math.random()*25)+'%';
+      el.style.left = (startX + (Math.random()*30-15))+'%';
+      el.style.transform = `rotate(${Math.random()*720}deg)`;
+      el.style.opacity='0';
+    });
+    setTimeout(()=> el.remove(), 1100);
+  }
+}
+
+/* ---------------- Init ---------------- */
+function renderAll(){ renderWheel(); renderAreas(); renderStats(); }
+renderAll();
+</script>
+</body>
+</html>
